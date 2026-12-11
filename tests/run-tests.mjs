@@ -353,4 +353,65 @@ await test("OWASP A04: inflated archive enforces total actual decompressed byte 
   assert.throws(() => inflateRawSync(deflated, 512), /safety size limit/);
 });
 
+await test("Static code scanner ignores comment-only mentions but catches real sinks after regex/strings", async () => {
+  const commentFiles = new Map([
+    [
+      "manifest.json",
+      JSON.stringify({
+        manifest_version: 3,
+        name: "Comment Test",
+        version: "1.0.0",
+        permissions: ["storage"],
+      }),
+    ],
+    [
+      "clean.js",
+      `// Never use eval() or new Function() here
+/* Also avoid element.innerHTML = x in comments */
+const urlPattern = /https:\\/\\/www\\.w3\\.org/;
+const safeText = "https://www.w3.org/2000/svg // not a comment";
+console.log(urlPattern, safeText);`,
+    ],
+    [
+      "popup.html",
+      `<!DOCTYPE html><html><body><!-- <script src="https://www.w3.org/a.js"></script> --></body></html>`,
+    ],
+  ]);
+
+  const cleanReport = await runFullAudit({
+    looseFiles: commentFiles,
+    policyText:
+      "This extension has never collected and will never collect any personal data.",
+    useRemoteOsv: false,
+  });
+  assert.equal(cleanReport.codeAudit.findings.length, 0);
+  assert.equal(cleanReport.privacyResult.claimsZeroCollection, true);
+  assert.equal(cleanReport.scoring.verdict, "Safe to Use");
+
+  const realSinkFiles = new Map([
+    [
+      "manifest.json",
+      JSON.stringify({
+        manifest_version: 3,
+        name: "Real Sink Test",
+        version: "1.0.0",
+        permissions: ["storage"],
+      }),
+    ],
+    [
+      "unsafe.js",
+      `/* safe comment */\nconst re = /https:\\/\\//;\neval(userInput);`,
+    ],
+  ]);
+
+  const sinkReport = await runFullAudit({
+    looseFiles: realSinkFiles,
+    policyText: "We collect no personal data.",
+    useRemoteOsv: false,
+  });
+  const evalFinding = sinkReport.codeAudit.findings.find((f) => f.ruleId === "code-eval");
+  assert.ok(evalFinding);
+  assert.equal(evalFinding.location, "unsafe.js:3");
+});
+
 console.log(`\nAll ${passed} test suites completed.`);

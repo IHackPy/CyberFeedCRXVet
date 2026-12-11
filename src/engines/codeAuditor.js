@@ -98,8 +98,130 @@ const CODE_RULES = [
   },
 ];
 
-// Skip noisy third-party vendor minified bundles for generic innerHTML/eval warnings?
-// No: flag them, but tag minified library files cleanly and deduplicate per rule+file.
+function stripHtmlCommentsPreservingLines(html) {
+  return html.replace(/<!--[\s\S]*?-->/g, (m) => m.replace(/[^\n]/g, " "));
+}
+
+/**
+ * Linear O(N) JS comment stripper that preserves exact character offsets and line numbers.
+ */
+function stripJsCommentsPreservingLines(src) {
+  const out = new Array(src.length);
+  const n = src.length;
+  let i = 0;
+  let state = "code"; // code | single | double | template | lineComment | blockComment | regex
+  let lastSignificant = "";
+
+  const REGEX_PREV_CHARS = new Set(["", "=", "(", ",", "[", "!", "&", "|", "?", ":", ";", "{", "}", "\n"]);
+
+  while (i < n) {
+    const ch = src[i];
+    const next = i + 1 < n ? src[i + 1] : "";
+
+    if (state === "lineComment") {
+      if (ch === "\n") {
+        out[i] = "\n";
+        state = "code";
+        lastSignificant = "\n";
+      } else {
+        out[i] = " ";
+      }
+      i++;
+      continue;
+    }
+
+    if (state === "blockComment") {
+      if (ch === "*" && next === "/") {
+        out[i] = " ";
+        out[i + 1] = " ";
+        i += 2;
+        state = "code";
+      } else {
+        out[i] = ch === "\n" ? "\n" : " ";
+        i++;
+      }
+      continue;
+    }
+
+    if (state === "single" || state === "double" || state === "template" || state === "regex") {
+      out[i] = ch;
+      if (ch === "\\" && i + 1 < n) {
+        out[i + 1] = next;
+        i += 2;
+        continue;
+      }
+      if (
+        (state === "single" && ch === "'") ||
+        (state === "double" && ch === '"') ||
+        (state === "template" && ch === "`") ||
+        (state === "regex" && ch === "/")
+      ) {
+        state = "code";
+        lastSignificant = ch;
+      }
+      i++;
+      continue;
+    }
+
+    // state === "code"
+    if (ch === "/" && next === "/") {
+      out[i] = " ";
+      out[i + 1] = " ";
+      i += 2;
+      state = "lineComment";
+      continue;
+    }
+    if (ch === "/" && next === "*") {
+      out[i] = " ";
+      out[i + 1] = " ";
+      i += 2;
+      state = "blockComment";
+      continue;
+    }
+    if (ch === "'") {
+      out[i] = ch;
+      state = "single";
+      i++;
+      continue;
+    }
+    if (ch === '"') {
+      out[i] = ch;
+      state = "double";
+      i++;
+      continue;
+    }
+    if (ch === "`") {
+      out[i] = ch;
+      state = "template";
+      i++;
+      continue;
+    }
+    if (ch === "/" && REGEX_PREV_CHARS.has(lastSignificant)) {
+      out[i] = ch;
+      state = "regex";
+      i++;
+      continue;
+    }
+
+    out[i] = ch;
+    if (ch !== " " && ch !== "\t" && ch !== "\r") {
+      lastSignificant = ch;
+    }
+    i++;
+  }
+
+  return out.join("");
+}
+
+function getScannableText(file) {
+  const raw = file.content || "";
+  if (!raw) return "";
+  if (/\.html?$/i.test(file.path)) {
+    return stripHtmlCommentsPreservingLines(raw);
+  }
+  return stripJsCommentsPreservingLines(raw);
+}
+
 function findLineNumber(text, index) {
   let line = 1;
   for (let i = 0; i < index && i < text.length; i++) {
@@ -124,25 +246,26 @@ export function auditStaticCode(pkg) {
   const filesToScan = [...(pkg.jsFiles || []), ...(pkg.htmlFiles || [])];
 
   for (const file of filesToScan) {
-    const content = file.content || "";
-    if (!content) continue;
+    const rawContent = file.content || "";
+    if (!rawContent) continue;
+    const scannable = getScannableText(file);
 
     // Track generic fetch / XMLHttpRequest presence for privacy contradiction correlation
-    if (/\b(?:fetch\s*\(|new\s+XMLHttpRequest\s*\(|navigator\.sendBeacon\s*\(|new\s+WebSocket\s*\()/g.test(content)) {
+    if (/\b(?:fetch\s*\(|new\s+XMLHttpRequest\s*\(|navigator\.sendBeacon\s*\(|new\s+WebSocket\s*\()/g.test(scannable)) {
       outboundCallsDetected.push(file.path);
     }
 
     for (const rule of CODE_RULES) {
       rule.regex.lastIndex = 0;
-      const match = rule.regex.exec(content);
+      const match = rule.regex.exec(scannable);
       if (!match) continue;
 
-      const line = findLineNumber(content, match.index);
-      const snippet = getSafeSnippet(content, match.index);
+      const line = findLineNumber(rawContent, match.index);
+      const snippet = getSafeSnippet(rawContent, match.index);
 
       // Count total occurrences in this file
       let count = 1;
-      while (rule.regex.exec(content) !== null && count < 50) {
+      while (rule.regex.exec(scannable) !== null && count < 50) {
         count++;
       }
 

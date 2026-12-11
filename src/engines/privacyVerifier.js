@@ -5,6 +5,8 @@
 
 const ZERO_COLLECTION_PATTERNS = [
   /\bwe\s+do\s+not\s+collect(?:\s+or\s+(?:store|transmit|share))?\s+any(?:\s+personal|\s+user|\s+browsing)?\s+data\b/i,
+  /\b(?:has\s+)?never\s+collected(?:\s+and\s+will\s+never\s+collect)?\s+any(?:\s+personal|\s+user|\s+browsing)?\s+data\b/i,
+  /\bnever\s+collects?\s+(?:any\s+)?(?:personal\s+|user\s+|browsing\s+)?data\b/i,
   /\bno\s+(?:user\s+|personal\s+|browsing\s+)?data\s+is\s+collected\b/i,
   /\bzero\s+data\s+collection\b/i,
   /\bdoes\s+not\s+collect(?:\s+or\s+transmit)?\s+any\s+(?:personal\s+)?data\b/i,
@@ -87,14 +89,15 @@ export function verifyPrivacyPolicy(policyText, permAudit, codeAudit) {
     (e) => e.category === "Tracker / Telemetry" || e.category === "Webhook / Exfil Risk"
   );
   const aiEndpoints = endpoints.filter((e) => e.category === "External AI API");
+  const rawIpEndpoints = endpoints.filter((e) => e.category === "Raw IP Endpoint");
   const externalNonBenignEndpoints = endpoints.filter(
     (e) =>
       e.category !== "Benign / Standard" &&
       e.category !== "Chrome Web Store"
   );
-  const hasOutboundNetwork =
-    externalNonBenignEndpoints.length > 0 ||
-    (codeAudit.outboundCallsDetected || []).length > 0;
+  const hasBeaconOrSocket = (codeAudit.findings || []).some(
+    (f) => f.ruleId === "code-outbound-send"
+  );
 
   const claimsZeroCollection = hasPolicy
     ? findMatchedSnippet(text, ZERO_COLLECTION_PATTERNS)
@@ -150,10 +153,17 @@ export function verifyPrivacyPolicy(policyText, permAudit, codeAudit) {
     // 1. Contradiction: Claims zero data collection / 100% local WHILE accessing sensitive APIs + outbound network/trackers
     if (claimsZeroCollection) {
       const sensitiveDataSurface =
-        (hasBroadHost && (apiSet.has("cookies") || apiSet.has("webRequest") || apiSet.has("clipboardRead") || apiSet.has("history"))) ||
+        (hasBroadHost &&
+          (apiSet.has("cookies") ||
+            apiSet.has("webRequest") ||
+            apiSet.has("webRequestBlocking") ||
+            apiSet.has("clipboardRead") ||
+            apiSet.has("history") ||
+            apiSet.has("debugger"))) ||
         trackerEndpoints.length > 0 ||
         aiEndpoints.length > 0 ||
-        hasOutboundNetwork;
+        rawIpEndpoints.length > 0 ||
+        hasBeaconOrSocket;
 
       if (sensitiveDataSurface) {
         const evidenceParts = [];
