@@ -2,8 +2,8 @@
 
 **CyberFeed CRXVet** is a 100% client-side, static Chrome extension security & privacy auditor built under the **CyberFeed Security Suite** and deployed directly on **GitHub Pages**.
 
-- **Live App:** https://ihackpy.github.io/CyberFeedCRXVet/
-- **Demo Video (Real-World Extensions):** [cyberfeed-crxvet-realworld-demo.webm](demo/cyberfeed-crxvet-realworld-demo.webm) — audits **Dark Reader v4.9.137** (`.zip`), **uBlock Origin v1.77.4** (`.crx` CRX3), and the built-in **Critical CVE** OSV.dev lookup.
+- **Live App (with Built-In Demo Video):** https://ihackpy.github.io/CyberFeedCRXVet/
+- **Direct Demo Video (WebM):** [Watch or Download Demo](https://ihackpy.github.io/CyberFeedCRXVet/demo/cyberfeed-crxvet-realworld-demo.webm) — audits **Dark Reader v4.9.137** (`.zip`), **uBlock Origin v1.77.4** (`.crx` CRX3), and the built-in **Critical CVE** OSV.dev lookup.
 
 ## Key Capabilities
 

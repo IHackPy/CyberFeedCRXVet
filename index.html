@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.osv.dev https:; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none';"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.osv.dev https:; img-src 'self' data:; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';"
     />
     <meta name="referrer" content="no-referrer" />
     <title>CyberFeed CRXVet — Chrome Extension Security &amp; Privacy Auditor</title>
@@ -211,6 +211,36 @@
           <div id="tab-panel-cves" class="tab-panel" role="tabpanel"></div>
           <div id="tab-panel-privacy" class="tab-panel" role="tabpanel"></div>
           <div id="tab-panel-permissions" class="tab-panel" role="tabpanel"></div>
+        </section>
+
+        <section class="panel demo-panel" aria-label="Real-World Extension Demo Video">
+          <div class="demo-panel-head">
+            <div>
+              <h2>Real-World Extension Audit Demo</h2>
+              <p class="muted">
+                Walkthrough auditing <strong>Dark Reader (v4.9.137 .zip)</strong>, <strong>uBlock Origin (v1.77.4 .crx)</strong>, and live <strong>OSV.dev</strong> CVE mapping in the browser.
+              </p>
+            </div>
+            <a
+              class="btn btn-secondary btn-sm"
+              href="./demo/cyberfeed-crxvet-realworld-demo.webm"
+              download="cyberfeed-crxvet-realworld-demo.webm"
+            >
+              Download Demo (.webm)
+            </a>
+          </div>
+          <div class="demo-video-wrap">
+            <video
+              id="demo-video"
+              class="demo-video"
+              controls
+              preload="metadata"
+              playsinline
+            >
+              <source src="./demo/cyberfeed-crxvet-realworld-demo.webm" type="video/webm" />
+              Your browser does not support embedded WebM video. Use the Download Demo button above to view locally.
+            </video>
+          </div>
         </section>
 
         <section class="panel suite-panel" aria-label="CyberFeed Security Suite">
