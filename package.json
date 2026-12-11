@@ -1,0 +1,10 @@
+{
+  "name": "cyberfeed-crxvet",
+  "version": "1.0.0",
+  "description": "100% free, zero-paid-API static Chrome extension security & privacy auditor under the CyberFeed umbrella.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node tests/run-tests.mjs"
+  }
+}

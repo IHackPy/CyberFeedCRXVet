@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.osv.dev https:; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none';"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>CyberFeed CRXVet — Free Client-Side Chrome Extension Security Auditor</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="top-header">
+        <div class="brand-block">
+          <div class="brand-logo" aria-hidden="true">CV</div>
+          <div>
+            <div class="brand-eyebrow">CYBERFEED SECURITY SUITE</div>
+            <h1 class="brand-title">CyberFeed CRXVet</h1>
+          </div>
+        </div>
+        <div class="header-badges">
+          <span class="pill pill-accent">100% Client-Side</span>
+          <span class="pill pill-neutral">Zero Paid APIs</span>
+          <span class="pill pill-neutral">OSV.dev Keyless CVEs</span>
+          <span class="pill pill-neutral">GitHub Pages Static</span>
+        </div>
+      </header>
+
+      <main class="main-grid">
+        <section class="panel input-panel" aria-label="Extension Audit Inputs">
+          <div class="panel-header">
+            <div>
+              <h2>1. Target Extension &amp; Package Input</h2>
+              <p class="muted">
+                Audit any Chrome extension locally in browser memory. Uploaded code is parsed statically and never executed.
+              </p>
+            </div>
+            <div class="sample-bar" aria-label="Sample mock extensions">
+              <span class="sample-label">Try Built-in Samples:</span>
+              <button type="button" class="btn btn-sample btn-sample-safe" id="btn-sample-safe">
+                Safe Extension
+              </button>
+              <button type="button" class="btn btn-sample btn-sample-danger" id="btn-sample-mismatch">
+                Critical Policy/Perm Mismatch
+              </button>
+              <button type="button" class="btn btn-sample btn-sample-cve" id="btn-sample-cve">
+                Critical CVE
+              </button>
+            </div>
+          </div>
+
+          <div class="input-two-col">
+            <div class="field-group">
+              <label for="ext-id-input">Extension ID or Chrome Web Store URL (Optional)</label>
+              <div class="inline-row">
+                <input
+                  type="text"
+                  id="ext-id-input"
+                  class="text-input"
+                  placeholder="e.g. aapbdbdomjkkjkaonfhkkikfgjllcleb or https://chromewebstore.google.com/detail/..."
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+              </div>
+              <div id="ext-id-feedback" class="field-hint">
+                Static GitHub Pages runs without a paid proxy, and Chrome Web Store blocks cross-origin browser fetches (CORS). Drop a <code>.crx</code> / <code>.zip</code> / <code>manifest.json</code> below or paste store permissions manually.
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="pkg-file-input">Drop or Select <code>.crx</code>, <code>.zip</code>, or <code>manifest.json</code></label>
+              <input
+                type="file"
+                id="pkg-file-input"
+                class="file-input-hidden"
+                accept=".crx,.zip,.json,.js,.html"
+                multiple
+              />
+              <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload extension package">
+                <div class="dropzone-title">Drop <code>.crx</code> / <code>.zip</code> / <code>manifest.json</code> here, or click to browse</div>
+                <div id="pkg-file-status" class="dropzone-sub">Supports CRX2, CRX3, ZIP archives, or standalone manifest.json</div>
+              </div>
+            </div>
+          </div>
+
+          <details class="manual-expander" id="manual-expander">
+            <summary>No .crx / .zip handy? Paste Chrome Web Store permissions or manifest.json manually</summary>
+            <div class="manual-grid">
+              <div class="field-group">
+                <label for="manual-name-input">Extension Name (optional)</label>
+                <input type="text" id="manual-name-input" class="text-input" placeholder="e.g. My Extension" />
+              </div>
+              <div class="field-group">
+                <label for="manual-perms-input">Permissions &amp; Host Patterns (comma or newline separated)</label>
+                <textarea
+                  id="manual-perms-input"
+                  class="textarea-input textarea-sm"
+                  placeholder="e.g. &lt;all_urls&gt;, cookies, webRequest, clipboardRead, storage"
+                ></textarea>
+              </div>
+              <div class="field-group manual-full">
+                <label for="manual-manifest-input">Or Paste Raw <code>manifest.json</code></label>
+                <textarea
+                  id="manual-manifest-input"
+                  class="textarea-input textarea-sm code-font"
+                  placeholder='{"manifest_version": 3, "name": "...", "permissions": ["storage"]}'
+                ></textarea>
+              </div>
+            </div>
+          </details>
+
+          <div class="policy-section">
+            <div class="policy-header-row">
+              <label for="policy-text-input">2. Privacy Policy Text (Deterministic Zero-AI Verification)</label>
+              <div class="policy-url-row">
+                <input
+                  type="url"
+                  id="policy-url-input"
+                  class="text-input text-input-sm"
+                  placeholder="Optional HTTPS policy URL (if CORS-accessible)"
+                />
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-fetch-policy">
+                  Fetch Policy URL
+                </button>
+              </div>
+            </div>
+            <div id="policy-fetch-status" class="field-hint"></div>
+            <textarea
+              id="policy-text-input"
+              class="textarea-input"
+              rows="4"
+              placeholder="Paste the extension's Privacy Policy text here to check data collection claims, third-party sharing, AI processing, and Policy-vs-Permission contradictions..."
+            ></textarea>
+          </div>
+
+          <div class="action-footer">
+            <div class="osv-toggle-wrap">
+              <label class="checkbox-label">
+                <input type="checkbox" id="chk-live-osv" checked />
+                <span>Query live free OSV.dev API for CVEs (with offline advisory fallback)</span>
+              </label>
+            </div>
+            <div class="cta-buttons">
+              <button type="button" class="btn btn-ghost" id="btn-reset">Reset</button>
+              <button type="button" class="btn btn-primary" id="btn-run-audit">
+                Run Security &amp; Privacy Audit
+              </button>
+            </div>
+          </div>
+
+          <div id="input-error-banner" class="alert alert-danger hidden" role="alert"></div>
+        </section>
+
+        <section id="results-section" class="panel results-panel hidden" aria-label="Audit Results">
+          <div class="results-top-bar">
+            <div>
+              <h2 id="res-ext-title">Audit Results</h2>
+              <div id="res-ext-subtitle" class="muted"></div>
+            </div>
+            <div class="export-buttons">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-export-json">Export JSON</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-export-md">Export Markdown</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-md">Copy Markdown</button>
+            </div>
+          </div>
+
+          <nav class="tab-bar" role="tablist" aria-label="Audit Report Tabs">
+            <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="overview">
+              Verdict Overview
+            </button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="issues">
+              Critical &amp; High Issues <span id="tab-badge-issues" class="tab-count">0</span>
+            </button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="cves">
+              Mapped CVEs <span id="tab-badge-cves" class="tab-count">0</span>
+            </button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="privacy">
+              Privacy Policy Audit <span id="tab-badge-privacy" class="tab-count">0</span>
+            </button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="permissions">
+              Permissions &amp; Endpoints
+            </button>
+          </nav>
+
+          <div id="tab-panel-overview" class="tab-panel active" role="tabpanel"></div>
+          <div id="tab-panel-issues" class="tab-panel" role="tabpanel"></div>
+          <div id="tab-panel-cves" class="tab-panel" role="tabpanel"></div>
+          <div id="tab-panel-privacy" class="tab-panel" role="tabpanel"></div>
+          <div id="tab-panel-permissions" class="tab-panel" role="tabpanel"></div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        <span>CyberFeed CRXVet • Runs 100% in your browser • No uploaded code is ever executed</span>
+        <span>CVE lookup powered by keyless <a href="https://osv.dev" target="_blank" rel="noopener noreferrer">OSV.dev</a> + local advisory DB</span>
+      </footer>
+    </div>
+
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>
