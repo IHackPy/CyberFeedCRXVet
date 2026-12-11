@@ -88,7 +88,7 @@ function updateExtensionIdFeedback() {
   if (!raw) {
     dom.extIdFeedback.className = "field-hint";
     dom.extIdFeedback.append(
-      "Static GitHub Pages runs without a paid proxy, and Chrome Web Store blocks cross-origin browser fetches (CORS). Drop a ",
+      "Chrome Web Store blocks direct cross-origin browser fetches (CORS). Drop a ",
       el("code", { text: ".crx" }),
       " / ",
       el("code", { text: ".zip" }),

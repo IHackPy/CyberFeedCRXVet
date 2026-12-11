@@ -8,7 +8,7 @@
       content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.osv.dev https:; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none';"
     />
     <meta name="referrer" content="no-referrer" />
-    <title>CyberFeed CRXVet — Free Client-Side Chrome Extension Security Auditor</title>
+    <title>CyberFeed CRXVet — Chrome Extension Security &amp; Privacy Auditor</title>
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
@@ -23,9 +23,9 @@
         </div>
         <div class="header-badges">
           <span class="pill pill-accent">100% Client-Side</span>
-          <span class="pill pill-neutral">Zero Paid APIs</span>
-          <span class="pill pill-neutral">OSV.dev Keyless CVEs</span>
-          <span class="pill pill-neutral">GitHub Pages Static</span>
+          <span class="pill pill-neutral">Zero-Execution Static Audit</span>
+          <span class="pill pill-neutral">OSV.dev CVE Intel</span>
+          <span class="pill pill-neutral">Local Policy Engine</span>
         </div>
       </header>
 
@@ -66,7 +66,7 @@
                 />
               </div>
               <div id="ext-id-feedback" class="field-hint">
-                Static GitHub Pages runs without a paid proxy, and Chrome Web Store blocks cross-origin browser fetches (CORS). Drop a <code>.crx</code> / <code>.zip</code> / <code>manifest.json</code> below or paste store permissions manually.
+                Chrome Web Store blocks direct cross-origin browser fetches (CORS). Drop a <code>.crx</code> / <code>.zip</code> / <code>manifest.json</code> below or paste store permissions manually.
               </div>
             </div>
 
@@ -114,7 +114,7 @@
 
           <div class="policy-section">
             <div class="policy-header-row">
-              <label for="policy-text-input">2. Privacy Policy Text (Deterministic Zero-AI Verification)</label>
+              <label for="policy-text-input">2. Privacy Policy Text (Deterministic Rule-Based Verification)</label>
               <div class="policy-url-row">
                 <input
                   type="url"
@@ -140,7 +140,7 @@
             <div class="osv-toggle-wrap">
               <label class="checkbox-label">
                 <input type="checkbox" id="chk-live-osv" checked />
-                <span>Query live free OSV.dev API for CVEs (with offline advisory fallback)</span>
+                <span>Query live OSV.dev API for CVEs (with offline advisory fallback)</span>
               </label>
             </div>
             <div class="cta-buttons">
