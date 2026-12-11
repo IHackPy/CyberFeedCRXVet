@@ -89,7 +89,14 @@ function extractEndpointsFromText(text, sourceLocation, endpointMap) {
     }
 
     const hostname = parsed.hostname;
-    if (!hostname || hostname.includes("*")) continue;
+    if (
+      !hostname ||
+      hostname.includes("*") ||
+      !/^[a-z0-9.-]+$/i.test(hostname) ||
+      (!hostname.includes(".") && hostname !== "localhost")
+    ) {
+      continue;
+    }
 
     const classification = classifyHostname(hostname, rawUrl);
     const key = `${parsed.protocol}//${hostname}${parsed.pathname}`;
